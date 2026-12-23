@@ -1,0 +1,5 @@
+# 合同原文为二进制文件：禁止任何换行符转换，保证 sha256 与 contract_version / contract_storage_manifest 一致。
+data/contracts/** binary
+
+# 合同存储清单是 JSON 文本：保留 LF 归一化（不参与 binary 规则）。
+data/contracts/**/*.json text eol=lf

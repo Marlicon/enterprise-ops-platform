@@ -1,0 +1,9 @@
+# 生产 profile：配合 ProductionSecurityGuard 启动自检。
+# 口令 / 密钥一律由部署环境注入（环境变量或 secret），本文件不落任何明文值。
+# v4 已移除 Nacos，生产自检只校验 DB / Redis 强口令与禁用 {noop} 明文口令。
+sa-token:
+  token-name: Authorization
+  timeout: ${SECURITY_TOKEN_TIMEOUT_SECONDS:3600}
+
+# AuthService / ProductionSecurityGuard 读取该开关；prod 下必须为 false，禁止 {noop} 明文口令。
+SECURITY_ALLOW_NOOP: false

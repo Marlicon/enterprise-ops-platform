@@ -1,0 +1,24 @@
+name: enterprise-ops-platform
+
+# 可选监控栈：叠加在 docker-compose.yml 之上启动。
+# docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d
+services:
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: enterprise-ops-platform-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ${QUERY_GATEWAY_DOCKER_DATA:-D:/query-gateway/docker-data}/prometheus:/prometheus
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: enterprise-ops-platform-grafana
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./monitoring/grafana-dashboard.json:/var/lib/grafana/dashboards/platform.json:ro
+      - ${QUERY_GATEWAY_DOCKER_DATA:-D:/query-gateway/docker-data}/grafana:/var/lib/grafana

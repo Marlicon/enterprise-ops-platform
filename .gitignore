@@ -1,0 +1,24 @@
+.idea/
+.vscode/
+*.iml
+target/
+*.log
+.env
+docker-data/
+test-data/
+benchmark-results/
+secrets/
+*.local.yml
+*.local.yaml
+node_modules/
+frontend/dist/
+**/src/main/resources/static/*
+!**/src/main/resources/static/.gitkeep
+.ua/
+Plan/*初版备份.md
+__pycache__/
+
+# 内部协作/个人计划与本机 IDE 自动化痕迹，不随公开仓库分发
+.agent-state/
+Plan/
+.github/modernize/

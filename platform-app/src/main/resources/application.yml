@@ -1,0 +1,112 @@
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+
+spring:
+  application:
+    name: enterprise-ops-platform
+  lifecycle:
+    timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:20s}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+      connect-timeout: 2s
+  datasource:
+    # v4 主库：business_db（业务表 + 合同表 + agent_metric_daily / agent_runtime_anomaly）
+    url: ${DB_URL:jdbc:mysql://localhost:3306/business_db?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC}
+    username: ${DB_USERNAME:enterprise_ops_app}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:20}
+      minimum-idle: ${DB_POOL_MIN_IDLE:5}
+      connection-timeout: ${DB_POOL_CONNECTION_TIMEOUT_MS:3000}
+      validation-timeout: ${DB_POOL_VALIDATION_TIMEOUT_MS:1000}
+
+# 数据集版本：仅作缓存失效命名空间（导入新数据版本时更新；不接受客户端传入）
+dataset:
+  version: ${DATASET_VERSION:sentinelops_data_v2}
+
+gateway:
+  datasource:
+    # 网关侧表（metric_definition / metric_snapshot / query_audit）：单 MySQL 实例上的 gateway_db schema
+    url: ${GATEWAY_DB_URL:jdbc:mysql://localhost:3306/gateway_db?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC}
+    username: ${GATEWAY_DB_USERNAME:${DB_USERNAME:enterprise_ops_app}}
+    password: ${GATEWAY_DB_PASSWORD:${DB_PASSWORD:}}
+
+business:
+  datasource:
+    # 受控查询只读源：同一 business_db，只读账号 business_readonly（只读会话 + queryTimeout 兜底）
+    url: ${BUSINESS_DB_URL:jdbc:mysql://localhost:3306/business_db?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&readOnly=true}
+    username: ${BUSINESS_DB_USERNAME:business_readonly}
+    password: ${BUSINESS_DB_PASSWORD:}
+
+query:
+  security:
+    tenant-column: ${TENANT_COLUMN:enterprise_id}
+  cost:
+    # 2026-12-22 压测校准：覆盖当前看板支持的重查询（v2 实测 backlog_30d 估算 scan 360,832 / cost 107,588）；
+    # 仍拒绝全窗口重查询（scan 900,733 / cost >120,000；M5 压测 env 才临时放宽）。
+    max-scan-rows: ${QUERY_MAX_SCAN_ROWS:400000}
+    max-query-cost: ${QUERY_MAX_QUERY_COST:120000}
+  execution:
+    timeout-seconds: ${QUERY_EXECUTION_TIMEOUT_SECONDS:5}
+  rate-limit:
+    max-requests-per-minute: ${QUERY_MAX_REQUESTS_PER_MINUTE:60}
+  isolation:
+    pool-size: ${QUERY_POOL_SIZE:16}
+    queue-capacity: ${QUERY_QUEUE_CAPACITY:64}
+    max-concurrent: ${QUERY_MAX_CONCURRENT:12}
+    queue-timeout-ms: ${QUERY_QUEUE_TIMEOUT_MS:3000}
+  cache:
+    # M4 结果缓存：只对平台级作用域 + enabled-metrics 白名单启用（带数据范围的角色 bypass）
+    enabled: ${QUERY_RESULT_CACHE_ENABLED:true}
+    ttl-seconds: ${QUERY_RESULT_CACHE_TTL_SECONDS:60}
+    jitter-seconds: ${QUERY_RESULT_CACHE_JITTER_SECONDS:10}
+    empty-ttl-seconds: ${QUERY_RESULT_CACHE_EMPTY_TTL_SECONDS:15}
+    await-timeout-ms: ${QUERY_RESULT_CACHE_AWAIT_TIMEOUT_MS:3000}
+    await-poll-ms: ${QUERY_RESULT_CACHE_AWAIT_POLL_MS:20}
+    claim-ttl-seconds: ${QUERY_RESULT_CACHE_CLAIM_TTL_SECONDS:15}
+    enabled-metrics: ${QUERY_RESULT_CACHE_METRICS:sales_order_count,ticket_count,active_contract_amount,ticket_backlog_count}
+    # 结果缓存成本准入：EXPLAIN query_cost 低于该值的便宜查询（KPI 单行/日趋势）直接 bypass。
+    min-estimated-cost: ${QUERY_CACHE_MIN_ESTIMATED_COST:5000}
+    # 轻指标无筛选形态的提前 bypass（在 Redis/EXPLAIN 之前短路，避免固定开销反超缓存收益）。
+    pre-bypass-metrics: ${QUERY_CACHE_PRE_BYPASS_METRICS:sales_order_count,ticket_count}
+
+anomaly:
+  detect:
+    # 运行异常自动检测（M8）：应用内定时检查原始表指纹，数据一变就重算并冻结新快照。
+    enabled: ${ANOMALY_DETECT_ENABLED:true}
+    interval-ms: ${ANOMALY_DETECT_INTERVAL_MS:20000}
+    initial-delay-ms: ${ANOMALY_DETECT_INITIAL_DELAY_MS:3000}
+    window-start: ${ANOMALY_DETECT_WINDOW_START:2025-07-01}
+    as-of: ${ANOMALY_DETECT_AS_OF:2026-09-30}
+    zone: ${ANOMALY_DETECT_ZONE:Asia/Shanghai}
+    keep-runs: ${ANOMALY_DETECT_KEEP_RUNS:20}
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+sa-token:
+  token-name: Authorization
+  timeout: 3600
+  is-read-header: true
+  is-read-cookie: false
+  token-session-check-login: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  endpoint:
+    health:
+      probes:
+        enabled: true

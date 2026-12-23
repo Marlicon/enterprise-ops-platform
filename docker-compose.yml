@@ -1,0 +1,109 @@
+name: enterprise-ops-platform
+
+# v4 单服务部署：应用 + MySQL + Redis。
+# - 一个 platform-app 进程（:8080）同时提供业务接口、受控指标查询、审计与静态前端；
+# - 一个 MySQL 容器承载 business_db（业务/合同/派生分析表）与 gateway_db（指标定义/审计/快照）；
+# - 不再需要 Nacos、独立 API 网关、OpenFeign、RabbitMQ/outbox。
+#
+# 已有数据卷不会重复执行初始化脚本。需要全新演示环境时，备份并换用新的
+# QUERY_GATEWAY_DOCKER_DATA 目录（默认 D:/query-gateway/docker-data，MySQL 数据在 mysql-v4/）。
+# 空卷初始化即 sentinelops_data_v2（144 客户/4173 订单/3021 合同/13209 工单/10 指标/260 异常；
+# 四角色 demo 账号走 overlay）；v1 种子仅留作历史，不再挂载。
+services:
+  mysql:
+    image: mysql:8.4
+    # 慢查询日志用于 MySQL 读路径对照；阈值 1s，日志落数据卷可复算。
+    command: --slow-query-log=ON --long-query-time=1 --slow-query-log-file=/var/lib/mysql/slow.log
+    environment:
+      MYSQL_DATABASE: business_db
+      MYSQL_USER: enterprise_ops_app
+      MYSQL_PASSWORD: ${DB_PASSWORD:-change-me}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me-root}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - ${QUERY_GATEWAY_DOCKER_DATA:-D:/query-gateway/docker-data}/mysql-v4:/var/lib/mysql
+      # 网关侧脚本挂到 /init-sql，由 000-v4-gateway.sql 用 SOURCE 路由到 gateway_db；
+      # 业务侧脚本直接挂进 initdb 目录（官方入口只处理该目录的顶层文件）。
+      - ./sql/gateway-schema.sql:/init-sql/gateway-schema.sql:ro
+      - ./sql/v2/04_gateway_metric_definitions.sql:/init-sql/04_gateway_metric_definitions.sql:ro
+      - ./sql/migration-m6-sqlquery-audit.sql:/init-sql/05-m6-sqlquery-audit.sql:ro
+      - ./sql/migration-m8-anomaly-detection.sql:/init-sql/06-m8-anomaly-detection.sql:ro
+      - ./docker/mysql-init/00-v4-gateway.sql:/docker-entrypoint-initdb.d/000-v4-gateway.sql:ro
+      # 业务侧初始化顺序：旧 schema → 授权 → 结构迁移 → v2 数据（业务/合同/分析）→ overlay → SHOW VIEW
+      - ./sql/business-schema.sql:/docker-entrypoint-initdb.d/010-business-schema.sql:ro
+      - ./sql/business-grants.sql:/docker-entrypoint-initdb.d/020-business-grants.sql:ro
+      - ./sql/migration-sentinelops-data-v1-schema.sql:/docker-entrypoint-initdb.d/030-migration-v1-schema.sql:ro
+      - ./sql/migration-m3-readpath-indexes.sql:/docker-entrypoint-initdb.d/031-migration-m3-indexes.sql:ro
+      - ./sql/v2/01_business_data.sql.gz:/docker-entrypoint-initdb.d/040-business-data.sql.gz:ro
+      - ./sql/v2/02_contract_data.sql.gz:/docker-entrypoint-initdb.d/050-contract-data.sql.gz:ro
+      - ./sql/v2/03_agent_analytics.sql.gz:/docker-entrypoint-initdb.d/060-agent-analytics.sql.gz:ro
+      - ./sql/v2/demo_four_role_accounts.sql:/docker-entrypoint-initdb.d/070-overlay-demo-accounts.sql:ro
+      - ./docker/mysql-init/10-v4-readonly-show-view.sql:/docker-entrypoint-initdb.d/080-readonly-show-view.sql:ro
+    healthcheck:
+      # 走 TCP 探活：初始化阶段的临时 MySQL 只开 socket，不会误报 healthy，
+      # 避免 app 在 seed 导入完成前启动、首次连接被拒。
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+
+  redis:
+    image: redis:7.4
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - ${QUERY_GATEWAY_DOCKER_DATA:-D:/query-gateway/docker-data}/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/business_db?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC
+      DB_USERNAME: enterprise_ops_app
+      DB_PASSWORD: ${DB_PASSWORD:-change-me}
+      GATEWAY_DB_URL: jdbc:mysql://mysql:3306/gateway_db?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC
+      GATEWAY_DB_USERNAME: enterprise_ops_app
+      GATEWAY_DB_PASSWORD: ${DB_PASSWORD:-change-me}
+      BUSINESS_DB_URL: jdbc:mysql://mysql:3306/business_db?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&readOnly=true
+      BUSINESS_DB_USERNAME: business_readonly
+      BUSINESS_DB_PASSWORD: ${BUSINESS_DB_PASSWORD:-change-me-readonly}
+      REDIS_HOST: redis
+      TENANT_COLUMN: enterprise_id
+      DATASET_VERSION: ${DATASET_VERSION:-sentinelops_data_v2}
+      QUERY_RESULT_CACHE_ENABLED: ${QUERY_RESULT_CACHE_ENABLED:-true}
+      QUERY_RESULT_CACHE_TTL_SECONDS: ${QUERY_RESULT_CACHE_TTL_SECONDS:-60}
+      QUERY_RESULT_CACHE_JITTER_SECONDS: ${QUERY_RESULT_CACHE_JITTER_SECONDS:-10}
+      QUERY_RESULT_CACHE_EMPTY_TTL_SECONDS: ${QUERY_RESULT_CACHE_EMPTY_TTL_SECONDS:-15}
+      QUERY_RESULT_CACHE_AWAIT_TIMEOUT_MS: ${QUERY_RESULT_CACHE_AWAIT_TIMEOUT_MS:-3000}
+      QUERY_RESULT_CACHE_AWAIT_POLL_MS: ${QUERY_RESULT_CACHE_AWAIT_POLL_MS:-20}
+      QUERY_RESULT_CACHE_CLAIM_TTL_SECONDS: ${QUERY_RESULT_CACHE_CLAIM_TTL_SECONDS:-15}
+      QUERY_RESULT_CACHE_METRICS: ${QUERY_RESULT_CACHE_METRICS:-sales_order_count,ticket_count,active_contract_amount,ticket_backlog_count}
+      QUERY_MAX_REQUESTS_PER_MINUTE: ${QUERY_MAX_REQUESTS_PER_MINUTE:-60}
+      QUERY_CACHE_MIN_ESTIMATED_COST: ${QUERY_CACHE_MIN_ESTIMATED_COST:-5000}
+      QUERY_CACHE_PRE_BYPASS_METRICS: ${QUERY_CACHE_PRE_BYPASS_METRICS:-sales_order_count,ticket_count}
+      QUERY_MAX_SCAN_ROWS: ${QUERY_MAX_SCAN_ROWS:-400000}
+      QUERY_MAX_QUERY_COST: ${QUERY_MAX_QUERY_COST:-120000}
+      QUERY_EXECUTION_TIMEOUT_SECONDS: ${QUERY_EXECUTION_TIMEOUT_SECONDS:-5}
+      DB_POOL_MAX_SIZE: ${DB_POOL_MAX_SIZE:-20}
+      QUERY_POOL_SIZE: ${QUERY_POOL_SIZE:-16}
+      ANOMALY_DETECT_ENABLED: ${ANOMALY_DETECT_ENABLED:-true}
+      ANOMALY_DETECT_INTERVAL_MS: ${ANOMALY_DETECT_INTERVAL_MS:-20000}
+      ANOMALY_DETECT_INITIAL_DELAY_MS: ${ANOMALY_DETECT_INITIAL_DELAY_MS:-3000}
+      QUERY_QUEUE_CAPACITY: ${QUERY_QUEUE_CAPACITY:-64}
+      QUERY_MAX_CONCURRENT: ${QUERY_MAX_CONCURRENT:-12}
+      QUERY_QUEUE_TIMEOUT_MS: ${QUERY_QUEUE_TIMEOUT_MS:-3000}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy

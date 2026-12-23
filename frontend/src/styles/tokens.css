@@ -1,0 +1,83 @@
+/*
+ * 视觉基调：纸张（暖米白）+ 墨绿（深松绿）+ 铜色点缀。
+ * 尽量少用高饱和蓝、渐变和悬浮阴影，让数据表格和数字本身成为主角。
+ * 字体：标题/大数字用宋体系（有编辑部/经营月报的感觉），正文用系统黑体，指标编号用等宽。
+ */
+:root {
+  /* 表面 */
+  --ops-page: #f2eee4;
+  --ops-paper: #f2eee4;
+  --ops-card: #fdfbf6;
+  --ops-card-raised: #ffffff;
+  --ops-sidebar: #18251f;
+  --ops-sidebar-soft: #22342c;
+  --ops-sidebar-text: #b6c2b8;
+  --ops-sidebar-muted: #73857b;
+
+  /* 文字 */
+  --ops-text: #20261f;
+  --ops-text-soft: #686b60;
+  --ops-text-faint: #8f8a7a;
+
+  /* 线 */
+  --ops-border: #dcd5c5;
+  --ops-border-soft: #eae4d7;
+
+  /* 主色 */
+  --ops-brand: #1e5b4c;
+  --ops-brand-dark: #15463a;
+  --ops-accent: #1e5b4c;
+  --ops-accent-strong: #15463a;
+  --ops-accent-soft: #e3eee8;
+  --ops-copper: #a66c2e;
+  --ops-gold: #c8a15a;
+  --ops-success: #2f6b4f;
+  --ops-warning: #9c6a1e;
+  --ops-danger: #a8432e;
+
+  --ops-radius: 6px;
+  --ops-radius-sm: 4px;
+  --ops-shadow: none;
+  --ops-shadow-lift: 0 12px 32px rgba(24, 37, 31, 0.1);
+
+  --ops-font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --ops-font-serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
+  --ops-font-mono: 'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Courier New', monospace;
+
+  /* Element Plus 主题：压低亮度与圆角 */
+  --el-color-primary: #1e5b4c;
+  --el-color-primary-dark-2: #15463a;
+  --el-color-primary-light-3: #557f74;
+  --el-color-primary-light-5: #8aa49d;
+  --el-color-primary-light-7: #b8c9c4;
+  --el-color-primary-light-8: #d2ddd9;
+  --el-color-primary-light-9: #e8efec;
+  --el-color-success: #2f6b4f;
+  --el-color-success-light-9: #e9f1ec;
+  --el-color-warning: #9c6a1e;
+  --el-color-warning-light-9: #f7efe1;
+  --el-color-danger: #a8432e;
+  --el-color-danger-light-9: #f8ebe7;
+  --el-color-error: #a8432e;
+  --el-color-info: #77736a;
+  --el-color-info-light-9: #f1eee7;
+  --el-border-radius-base: 4px;
+  --el-border-radius-small: 3px;
+  --el-border-radius-round: 999px;
+  --el-text-color-primary: #20261f;
+  --el-text-color-regular: #343a33;
+  --el-text-color-secondary: #686b60;
+  --el-text-color-placeholder: #9a9586;
+  --el-border-color: #d9d2c3;
+  --el-border-color-light: #e7e0d2;
+  --el-border-color-lighter: #eee9dd;
+  --el-fill-color: #ede8dc;
+  --el-fill-color-light: #f6f2e9;
+  --el-fill-color-lighter: #faf7f0;
+  --el-fill-color-blank: #fdfbf6;
+  --el-bg-color: #fdfbf6;
+  --el-bg-color-overlay: #fdfbf6;
+  --el-font-family: var(--ops-font-sans);
+  --el-font-size-base: 13px;
+  --el-box-shadow-light: 0 10px 30px rgba(24, 37, 31, 0.1);
+}

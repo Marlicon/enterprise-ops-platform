@@ -1,0 +1,48 @@
+{
+  "title": "受控查询网关 · 运行看板",
+  "uid": "query-gateway-overview",
+  "schemaVersion": 39,
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "阶段 p95（秒，按 query.stage.* 分阶段）",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 0},
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, __name__) (rate({__name__=~\"query_stage_.*_seconds_bucket\"}[5m])))",
+          "legendFormat": "{{__name__}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "拒绝率（成本闸门 / 舱壁）",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "targets": [
+        {"expr": "rate(query_cost_gate_reject_total[5m])", "legendFormat": "cost reject/s"},
+        {"expr": "rate(query_isolation_rejected_total[5m])", "legendFormat": "bulkhead reject/s"}
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "EXPLAIN 缓存命中率",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "targets": [
+        {
+          "expr": "rate(query_cost_explain_cache_hit_total[5m]) / clamp_min(rate(query_cost_gate_allow_total[5m]), 0.001)",
+          "legendFormat": "cache hit / allow"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "审计丢失与消息死信（累计）",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 16},
+      "targets": [
+        {"expr": "audit_lost_total", "legendFormat": "audit.lost"},
+        {"expr": "async_message_dead_total", "legendFormat": "async.message.dead"}
+      ]
+    }
+  ]
+}

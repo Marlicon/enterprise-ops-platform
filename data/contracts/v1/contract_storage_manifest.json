@@ -1,0 +1,191 @@
+{
+  "datasetVersion": "sentinelops_data_v1.1",
+  "sourcePathPrefix": "contracts/v1/",
+  "files": [
+    {
+      "file": "CT-00001_V1.0_main.pdf",
+      "bytes": 46036,
+      "sha256": "97a86b22ad57d0085a6f33ebcdb766b678ad4a69a30d3d124549afa5be72a77c"
+    },
+    {
+      "file": "CT-00001_V2.0_supplement.pdf",
+      "bytes": 6991,
+      "sha256": "3fe449acfa4ae445574213381669b3fe1feae8144f578d171d4a162956404dce"
+    },
+    {
+      "file": "CT-00001_V3.0_supplement.docx",
+      "bytes": 38972,
+      "sha256": "9ade00d79d9c26c9c51f71acc6522ddeec724e23d0a4981dcf7e38ed314a2bec"
+    },
+    {
+      "file": "CT-00003_V1.0_main.docx",
+      "bytes": 54004,
+      "sha256": "e05a7601628932d1a2d4287a3f029187e865d90c41cf08c8818102074e334998"
+    },
+    {
+      "file": "CT-00003_V2.0_supplement.pdf",
+      "bytes": 6971,
+      "sha256": "c5c12b5737d27528b15681ff51dc6a34071691de61fef06eec446009da380c48"
+    },
+    {
+      "file": "CT-00005_V1.0_main.pdf",
+      "bytes": 45936,
+      "sha256": "5bcc0d12b07c53474f16b8ebd5b2e4bc9bc102f1610f4b4b70a075cd3a714542"
+    },
+    {
+      "file": "CT-00005_V2.0_supplement.docx",
+      "bytes": 38962,
+      "sha256": "40488ccbc519adbc73127a5b30d78193731295abfd33c9be3d6b1ea209a10469"
+    },
+    {
+      "file": "CT-00005_V3.0_supplement.pdf",
+      "bytes": 7034,
+      "sha256": "8d72e8ddf8d03fbf01896ab67f9c78d40d2728ab534173030f679c79909b6de2"
+    },
+    {
+      "file": "CT-00007_V1.0_main.docx",
+      "bytes": 54002,
+      "sha256": "5bb80830d6db255e344bc07eafbeed15f867b13e3e93643a9f3f288b1224383f"
+    },
+    {
+      "file": "CT-00007_V2.0_supplement.docx",
+      "bytes": 38957,
+      "sha256": "ba189c22afb78a334f3e670c8fd6689aca96e84dbce1c49cc1c38580816e929f"
+    },
+    {
+      "file": "CT-00009_V1.0_main.pdf",
+      "bytes": 45898,
+      "sha256": "4965852339e82b4d0138b75d9a099de57e74fc917c0d5b17c313fc22fb4a129b"
+    },
+    {
+      "file": "CT-00009_V2.0_supplement.pdf",
+      "bytes": 6964,
+      "sha256": "449a720dd2b8953a934827d331706d1e46ad66d304a448933d3f1d0ee9259b65"
+    },
+    {
+      "file": "CT-00011_V1.0_main.pdf",
+      "bytes": 45959,
+      "sha256": "bf2244c5e101109c12ade117e5296f526ad27acdd9f918a3e23537132489799a"
+    },
+    {
+      "file": "CT-00011_V2.0_supplement.docx",
+      "bytes": 38941,
+      "sha256": "d9fb5d6b5c21821e932c76cfefde6de9f53d4f085b8a7f1287539d95bfe9c9f7"
+    },
+    {
+      "file": "CT-00011_V3.0_supplement.pdf",
+      "bytes": 6963,
+      "sha256": "db47593a61d5c3df60aa18aa7348c4d14bd84ee48c29483aedb810245cf560c0"
+    },
+    {
+      "file": "CT-00013_V1.0_main.docx",
+      "bytes": 54062,
+      "sha256": "9aff0b99a9e014fbea299d258d7f8617ad2a4678d4743b3c3be0fe1f258a97c6"
+    },
+    {
+      "file": "CT-00013_V2.0_supplement.pdf",
+      "bytes": 7005,
+      "sha256": "ad15de306baf5c29a491643c8461ff8e3e9cfcc22ee7b2ed99ce53ab039e367c"
+    },
+    {
+      "file": "CT-00015_V1.0_main.pdf",
+      "bytes": 46035,
+      "sha256": "b7d4349df96652c9cfb345e1d02d5c54993ae6e4145bd71fcad5795d86c86034"
+    },
+    {
+      "file": "CT-00015_V2.0_supplement.docx",
+      "bytes": 38964,
+      "sha256": "1cea3570252971fbf0cd38784fca138c53f06c0f76b3e861bff3f085a636fd1d"
+    },
+    {
+      "file": "CT-00017_V1.0_main.docx",
+      "bytes": 53945,
+      "sha256": "ea343165b64fcee06b9c93d53a64c34dfbdb2fe3c20f86033055579ba1dbd121"
+    },
+    {
+      "file": "CT-00017_V2.0_supplement.pdf",
+      "bytes": 6989,
+      "sha256": "9c486ba680fba546655ef35273bf578af356d296f5ede49b892be9879edf129c"
+    },
+    {
+      "file": "CT-00019_V1.0_main.pdf",
+      "bytes": 46041,
+      "sha256": "a4cd12a83c76415f98a15c6295391c14490d959f098a36605981fb23a5e6af7a"
+    },
+    {
+      "file": "CT-00019_V2.0_supplement.pdf",
+      "bytes": 6984,
+      "sha256": "c9e729fa8a54090867aaec388f6b71024855993fbc3087a95ea0f904b5218077"
+    },
+    {
+      "file": "CT-00021_V1.0_main.pdf",
+      "bytes": 46043,
+      "sha256": "a17e3d029f8881abff509959e7ff0e53db106e94070eeb140b193539df483bd9"
+    },
+    {
+      "file": "CT-00023_V1.0_main.docx",
+      "bytes": 54039,
+      "sha256": "269e2799692d6155ba4b3f5e9f6b0b311a1d1883fdde0663fa200f1c579dc4ea"
+    },
+    {
+      "file": "CT-00025_V1.0_main.pdf",
+      "bytes": 45984,
+      "sha256": "929fc9eab13c1d5dbdaac3067319905117f27682553a916116ef3e33daa3d8d8"
+    },
+    {
+      "file": "CT-00027_V1.0_main.docx",
+      "bytes": 53990,
+      "sha256": "e787a1e416c08b9d22dd1fb129254a44b34eecc6d16c761678132866f027c95a"
+    },
+    {
+      "file": "CT-00029_V1.0_main.pdf",
+      "bytes": 45980,
+      "sha256": "7125a630601593dcfb4cbce1458c18308aa8a420ccf1083ed5c0b94418294f7b"
+    },
+    {
+      "file": "CT-00031_V1.0_main.docx",
+      "bytes": 54001,
+      "sha256": "ad7c91c2b0aa7c40ffca3afc53d0daf7d7d96c162e2c82ba3cd6186ada8b4b20"
+    },
+    {
+      "file": "CT-00033_V1.0_main.pdf",
+      "bytes": 46007,
+      "sha256": "a3d4800b4e14ce2d485ca5250b6cb7230f519c9720edf1127184e708abb84a7e"
+    },
+    {
+      "file": "CT-00035_V1.0_main.docx",
+      "bytes": 53996,
+      "sha256": "fe4619b14374dd18ed1b3729ea246da4d85192b4c539bed9b6d82fcf55fe560f"
+    },
+    {
+      "file": "CT-00037_V1.0_main.pdf",
+      "bytes": 46068,
+      "sha256": "46c8b4208b6dbbcb56eff81a17fd2b6b5286d46a545424b0042af4a0982cd2de"
+    },
+    {
+      "file": "CT-00039_V1.0_main.docx",
+      "bytes": 54052,
+      "sha256": "de657c05f2bde865f3f77e3849dfdb613e0bf0d8f17d59207d666ae3dfff62c4"
+    },
+    {
+      "file": "CT-00041_V1.0_main.pdf",
+      "bytes": 45974,
+      "sha256": "b413477d6635d3f4c861dfe5aff3b813bc424f26dc58ed0acde5360956b7285d"
+    },
+    {
+      "file": "CT-00043_V1.0_main.docx",
+      "bytes": 54009,
+      "sha256": "c99af618223a6e0b1d23299039e7a800ecf3ec6dd2e921fcc3f3fb779273c8d8"
+    },
+    {
+      "file": "CT-00045_V1.0_main.pdf",
+      "bytes": 45947,
+      "sha256": "1b93a9f76db3c5f732d619ab6d3ee790421243361b03568e9a321dcd2b01b30a"
+    },
+    {
+      "file": "CT-00047_V1.0_main.docx",
+      "bytes": 53992,
+      "sha256": "3ddb74bf2916c234df1745e1b889050330d8c0676db5822c0b4f5fea38b71552"
+    }
+  ]
+}

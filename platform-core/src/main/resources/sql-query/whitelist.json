@@ -1,0 +1,212 @@
+{
+  "dictionaryVersion": "sentinelops_data_v2.catalog.1.0.0",
+  "datasetVersion": "sentinelops_data_v2",
+  "dataAsOf": "2026-09-30",
+  "aggregateFunctions": [
+    "COUNT",
+    "SUM",
+    "AVG",
+    "MIN",
+    "MAX"
+  ],
+  "scalarFunctions": [
+    "ROUND",
+    "ABS",
+    "COALESCE",
+    "NULLIF",
+    "DATE",
+    "DATE_FORMAT",
+    "YEAR",
+    "MONTH",
+    "QUARTER",
+    "DAY"
+  ],
+  "tables": {
+    "enterprise_customer": [
+      "id",
+      "enterprise_name",
+      "credit_code",
+      "industry",
+      "region",
+      "status",
+      "created_at",
+      "updated_at"
+    ],
+    "product_package": [
+      "id",
+      "product_code",
+      "product_name",
+      "description",
+      "billing_cycle",
+      "monthly_price",
+      "target_customer_type",
+      "status",
+      "created_at"
+    ],
+    "marketing_campaign": [
+      "id",
+      "campaign_name",
+      "campaign_type",
+      "region",
+      "discount_rate",
+      "start_at",
+      "end_at",
+      "status",
+      "created_by",
+      "created_at"
+    ],
+    "user_account": [
+      "id",
+      "enterprise_id",
+      "username",
+      "display_name",
+      "status",
+      "created_at"
+    ],
+    "user_role": [
+      "user_id",
+      "role_code"
+    ],
+    "customer_manager_assignment": [
+      "enterprise_id",
+      "manager_id",
+      "assigned_at"
+    ],
+    "sales_lead": [
+      "id",
+      "enterprise_id",
+      "manager_id",
+      "source",
+      "contact_name",
+      "stage",
+      "next_follow_up_at",
+      "created_at",
+      "updated_at"
+    ],
+    "sales_order": [
+      "id",
+      "order_no",
+      "enterprise_id",
+      "product_id",
+      "manager_id",
+      "campaign_id",
+      "quantity",
+      "total_amount",
+      "version",
+      "status",
+      "ordered_at",
+      "updated_at"
+    ],
+    "service_contract": [
+      "id",
+      "contract_no",
+      "order_id",
+      "enterprise_id",
+      "start_date",
+      "end_date",
+      "amount",
+      "status"
+    ],
+    "service_ticket": [
+      "id",
+      "ticket_no",
+      "enterprise_id",
+      "contract_id",
+      "created_by",
+      "assignee_id",
+      "category",
+      "priority",
+      "title",
+      "description",
+      "status",
+      "version",
+      "sla_deadline",
+      "resolved_at",
+      "created_at",
+      "updated_at"
+    ],
+    "ticket_satisfaction": [
+      "id",
+      "ticket_id",
+      "score",
+      "comment",
+      "created_at"
+    ],
+    "contract_document": [
+      "document_id",
+      "contract_no",
+      "enterprise_id",
+      "customer_name",
+      "doc_type",
+      "confidentiality",
+      "tenant",
+      "created_at",
+      "updated_at"
+    ],
+    "contract_version": [
+      "version_id",
+      "document_id",
+      "contract_no",
+      "version",
+      "doc_type",
+      "effective_from",
+      "effective_to",
+      "page_count",
+      "source_name",
+      "sha256"
+    ],
+    "contract_clause": [
+      "clause_id",
+      "version_id",
+      "clause_no",
+      "article_no",
+      "article_title",
+      "text",
+      "page",
+      "sort_key",
+      "raw_label",
+      "confidence"
+    ],
+    "contract_sla_term": [
+      "id",
+      "contract_no",
+      "version_id",
+      "term_code",
+      "term_name",
+      "value_text",
+      "value_num",
+      "unit",
+      "cycle",
+      "source_clause_no",
+      "source_page",
+      "source_version_id"
+    ],
+    "contract_penalty_tier": [
+      "id",
+      "contract_no",
+      "version_id",
+      "tier_order",
+      "availability_min",
+      "availability_max",
+      "lower_inclusive",
+      "upper_inclusive",
+      "reduction_pct",
+      "note",
+      "range_label",
+      "source_page",
+      "source_version_id"
+    ]
+  },
+  "excludedColumns": {
+    "user_account": [
+      "password_hash"
+    ],
+    "sales_lead": [
+      "contact_phone"
+    ],
+    "contract_version": [
+      "source_path",
+      "tables_json"
+    ]
+  }
+}

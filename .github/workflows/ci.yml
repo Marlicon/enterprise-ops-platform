@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  unit-tests:
+    name: 单元测试 + 单应用装配冒烟（全模块）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: 跑全模块单测
+        run: mvn -B test
+
+  frontend-build:
+    name: 前端类型检查与构建
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: 安装依赖
+        run: npm ci --registry=https://registry.npmmirror.com
+      - name: 类型检查 + 构建
+        run: npm run build
+
+  integration-tests:
+    name: 集成测试（Testcontainers 真实 MySQL）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: 跑 integration 标签测试
+        run: mvn -B -Pintegration -pl platform-core test
+
+  compose-smoke:
+    name: 单应用 Compose 冒烟 + 安全/并发脚本
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 构建并启动单应用 + MySQL + Redis
+        env:
+          DB_PASSWORD: ci-db-password-2026
+          MYSQL_ROOT_PASSWORD: ci-root-password-2026
+          BUSINESS_DB_PASSWORD: ci-readonly-password-2026
+        run: |
+          docker compose up -d --build
+          for i in $(seq 1 90); do
+            if curl -sf http://localhost:8080/actuator/health > /dev/null; then
+              echo "platform-app healthy"; exit 0
+            fi
+            sleep 2
+          done
+          echo "platform-app did not become healthy"; docker compose ps; exit 1
+      - name: v1 账号与业务日期边界
+        run: python tools/v1-identity-check.py http://127.0.0.1:8080
+      - name: 业务闭环冒烟
+        run: python tools/business-closure-smoke.py http://127.0.0.1:8080/api/v1
+      - name: v1 作用域与快照隔离
+        run: python tools/security-e2e-check.py
+      - name: 4 角色 × 8 接口越权矩阵
+        run: python tools/rbac-matrix-check.py
+      - name: 幂等并发检查
+        run: python tools/idempotency-concurrency-check.py
+      - name: M3 合同 SLA/赔付/版本口径校验
+        run: python tools/m3_contract_caliber_check.py
+      - name: M5 工单创建幂等验收
+        run: python tools/m5_ticket_idempotency_check.py --output /tmp/m5_ticket_idempotency.json
+      - name: M6 sql-query 契约验收（临时提高查询限流 100000/min，84 请求）
+        run: |
+          QUERY_MAX_REQUESTS_PER_MINUTE=100000 docker compose up -d
+          python tools/m6_sqlquery_check.py --output /tmp/m6_sqlquery_contract.json
+      - name: M6 sql-query 边界验收（共享限流 / SQL 超时，测后恢复默认 env）
+        run: python tools/m6_sqlquery_boundaries.py --output /tmp/m6_sqlquery_boundaries.json
+      - name: 失败时保留容器日志
+        if: failure()
+        run: docker compose logs --tail=200
