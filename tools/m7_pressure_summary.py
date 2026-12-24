@@ -95,7 +95,7 @@ def main() -> int:
             "datasetVersion": "sentinelops_data_v2",
             "asOfDate": "2026-09-30",
             "manifestSha256": "f0a9740c17eea3e3bd86156bc51b6564de89432d4b52898c1dd0946954840ec4",
-            "perfDataVolume": "D:/query-gateway/docker-data-v2-perf/mysql-v4",
+            "perfDataVolume": "docker-data-v2-perf/mysql-v4",
             **DATASET_COUNTS,
         },
         "config": {

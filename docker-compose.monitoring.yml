@@ -10,7 +10,7 @@ services:
       - "9090:9090"
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - ${QUERY_GATEWAY_DOCKER_DATA:-D:/query-gateway/docker-data}/prometheus:/prometheus
+      - ${QUERY_GATEWAY_DOCKER_DATA:-./docker-data}/prometheus:/prometheus
 
   grafana:
     image: grafana/grafana:11.2.0
@@ -21,4 +21,4 @@ services:
       - "3000:3000"
     volumes:
       - ./monitoring/grafana-dashboard.json:/var/lib/grafana/dashboards/platform.json:ro
-      - ${QUERY_GATEWAY_DOCKER_DATA:-D:/query-gateway/docker-data}/grafana:/var/lib/grafana
+      - ${QUERY_GATEWAY_DOCKER_DATA:-./docker-data}/grafana:/var/lib/grafana

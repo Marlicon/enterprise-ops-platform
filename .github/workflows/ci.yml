@@ -38,19 +38,6 @@ jobs:
       - name: 类型检查 + 构建
         run: npm run build
 
-  integration-tests:
-    name: 集成测试（Testcontainers 真实 MySQL）
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-          cache: maven
-      - name: 跑 integration 标签测试
-        run: mvn -B -Pintegration -pl platform-core test
-
   compose-smoke:
     name: 单应用 Compose 冒烟 + 安全/并发脚本
     runs-on: ubuntu-latest

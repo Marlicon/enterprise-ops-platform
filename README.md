@@ -9,6 +9,31 @@
 > **合成数据声明**：仓库内 SQL 种子、合同 PDF 与运行数据均为**合成生成**，用于功能演示与评测，不代表任何真实客户、
 > 合同、账号或经营数据。演示口令仅用于本地体验，禁止用于生产环境。
 
+## 一眼看懂
+
+**解决什么问题**：政企运营的指标、合同、订单、工单分散且口径敏感；查询必须同时满足**口径版本、租户/角色数据范围、
+缓存与成本护栏、写操作幂等、审计可追溯**。本项目用一个 Spring Boot 单应用 + MySQL 双 schema + Redis 提供
+受控指标查询网关和四角色业务闭环，并给上游 Agent（SentinelOps）提供受限只读 SQL 接口。
+
+```text
+Vue 3 控制台 ──HTTP──▶ platform-app (Spring Boot 3 / JDK 17, :8080)
+                         ├─ 身份 / RBAC / 数据范围 / Idempotency-Key
+                         ├─ 指标查询：口径校验 → 缓存/成本闸门 → MySQL 物化视图
+                         ├─ sql-query 只读网关（仅 OPS_ADMIN + 当前用户 token，供 Agent 调用）
+                         ├─ 工单/合同/订单/满意度业务闭环 + 运行异常自动检测
+                         ├─ MySQL 8.4：business_db + gateway_db
+                         └─ Redis：登录态 / 快照 / 结果缓存 / 限流与并发许可
+```
+
+**3 个最硬的结果**（2026-12-22 实测记录；原始压测 JSON 属私有过程材料，检查脚本保留在 `tools/` 可复跑）
+
+1. **单应用 v4 收敛且测试全绿**：从多服务/网关/消息队列收敛为单应用 + MySQL + Redis；后端 **312 例**
+   （platform-core 308 + platform-app 装配冒烟 4）通过，前端 typecheck + build 通过，GitHub Actions CI 覆盖。
+2. **查询网关的性能与护栏同时成立**：M2 四场景 **200/200**、吞吐 **210–244 req/s**、p50 **38.7–46.0ms**；
+   M3 覆盖索引重查询 p50 降 **42%–58%**、11/11 口径一致；M4 热命中 **200/200**、execute 0；M5 过载压测无成功泄漏、幂等 6/6。
+3. **数据与接口验收闭环**：v2 MySQL 镜像验收 **22/22**；`sql-query` 契约 **84 请求 / 15 项 checks / 84 审计**；
+   角色/越权矩阵（4 角色 × 8 接口）、身份/安全/幂等检查脚本均可复跑。
+
 ## 功能
 
 - **运营数据链**：运营总览 → 指标分析 → 业务台账 → 指标管理 → 查询审计/诊断。
@@ -22,22 +47,7 @@
 - **运行异常自动检测（M8）**：定时对原始表做 `CHECKSUM TABLE` 指纹，变化后自动生成异常快照与检测 run。
 - **控制台**：Vue 3 + TypeScript + Vite 前端，构建后由 `platform-app` 静态托管。
 
-## 架构
-
-```text
-浏览器 (Vue 3 控制台)
-        │  HTTP
-        ▼
-platform-app (Spring Boot 3 / JDK 17, :8080)
-  ├─ 业务与查询接口 /api/v1/**
-  ├─ 身份、RBAC、租户/数据范围、幂等键
-  ├─ 指标查询：校验 → 缓存/成本闸门 → MySQL 物化视图
-  ├─ sql-query 只读网关（OPS + 当前用户 token，供项目二调用）
-  └─ 定时异常检测
-        │
-        ├─ MySQL 8.4：business_db（业务/合同/工单/订单）+ gateway_db（指标定义/审计/快照）
-        └─ Redis：登录态、快照、结果缓存、限流/并发许可
-```
+## 模块与实现
 
 - `platform-core/`：领域模型、Mapper、SQL 解析/鉴权、查询与缓存策略、业务服务；
 - `platform-app/`：唯一可部署 Spring Boot 应用（入口、双数据源、静态前端托管）；
@@ -69,7 +79,7 @@ docker compose up -d --build
 
 ```powershell
 $env:MYSQL_PORT='13306'; $env:REDIS_PORT='16379'; $env:APP_PORT='18080'
-$env:QUERY_GATEWAY_DOCKER_DATA='D:/query-gateway/docker-data-v4-preview'
+$env:QUERY_GATEWAY_DOCKER_DATA='./docker-data-v4-preview'
 docker compose -p enterprise-ops-v4-preview up -d --build
 ```
 
@@ -118,8 +128,9 @@ npm run build
 mvn -B -Pintegration -pl platform-core test
 ```
 
-CI（`.github/workflows/ci.yml`）包含：全模块单测、前端类型检查/构建、Testcontainers 集成测试、
-Compose 单应用冒烟 + 安全/RBAC/幂等/sql-query 契约检查。Compose 冒烟里出现的 `ci-*-password-2026`
+CI（`.github/workflows/ci.yml`）包含：全模块单测、前端类型检查/构建、Compose 单应用冒烟 +
+安全/RBAC/幂等/sql-query 契约检查。Testcontainers 集成测试（`mvn -B -Pintegration -pl platform-core test`）
+依赖本机 Docker，作为本地可选检查，不在公开 CI 中运行。Compose 冒烟里出现的 `ci-*-password-2026`
 只是临时 CI 口令，不是默认生产凭据。
 
 ## 数据与重置

@@ -6,7 +6,7 @@ name: enterprise-ops-platform
 # - 不再需要 Nacos、独立 API 网关、OpenFeign、RabbitMQ/outbox。
 #
 # 已有数据卷不会重复执行初始化脚本。需要全新演示环境时，备份并换用新的
-# QUERY_GATEWAY_DOCKER_DATA 目录（默认 D:/query-gateway/docker-data，MySQL 数据在 mysql-v4/）。
+# QUERY_GATEWAY_DOCKER_DATA 目录（默认 ./docker-data，MySQL 数据在 mysql-v4/；可用环境变量覆盖）。
 # 空卷初始化即 sentinelops_data_v2（144 客户/4173 订单/3021 合同/13209 工单/10 指标/260 异常；
 # 四角色 demo 账号走 overlay）；v1 种子仅留作历史，不再挂载。
 services:
@@ -22,7 +22,7 @@ services:
     ports:
       - "${MYSQL_PORT:-3306}:3306"
     volumes:
-      - ${QUERY_GATEWAY_DOCKER_DATA:-D:/query-gateway/docker-data}/mysql-v4:/var/lib/mysql
+      - ${QUERY_GATEWAY_DOCKER_DATA:-./docker-data}/mysql-v4:/var/lib/mysql
       # 网关侧脚本挂到 /init-sql，由 000-v4-gateway.sql 用 SOURCE 路由到 gateway_db；
       # 业务侧脚本直接挂进 initdb 目录（官方入口只处理该目录的顶层文件）。
       - ./sql/gateway-schema.sql:/init-sql/gateway-schema.sql:ro
@@ -54,7 +54,7 @@ services:
     ports:
       - "${REDIS_PORT:-6379}:6379"
     volumes:
-      - ${QUERY_GATEWAY_DOCKER_DATA:-D:/query-gateway/docker-data}/redis:/data
+      - ${QUERY_GATEWAY_DOCKER_DATA:-./docker-data}/redis:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
