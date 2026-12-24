@@ -128,10 +128,11 @@ npm run build
 mvn -B -Pintegration -pl platform-core test
 ```
 
-CI（`.github/workflows/ci.yml`）包含：全模块单测、前端类型检查/构建、Compose 单应用冒烟 +
-安全/RBAC/幂等/sql-query 契约检查。Testcontainers 集成测试（`mvn -B -Pintegration -pl platform-core test`）
-依赖本机 Docker，作为本地可选检查，不在公开 CI 中运行。Compose 冒烟里出现的 `ci-*-password-2026`
-只是临时 CI 口令，不是默认生产凭据。
+CI（`.github/workflows/ci.yml`）默认运行：**全模块单测 + 前端类型检查/构建**，并启用 Actions 缓存。
+Compose 单应用冒烟 + 安全/RBAC/幂等/sql-query 契约检查、Testcontainers 集成测试
+（`mvn -B -Pintegration -pl platform-core test`）需要本机 Docker 且首次初始化 v2 数据较重，
+作为本地/发布前手动检查（脚本见 `tools/`），不在默认 PR CI 中运行。脚本里的 `ci-*-password-2026`
+只是临时测试口令，不是默认生产凭据。
 
 ## 数据与重置
 
