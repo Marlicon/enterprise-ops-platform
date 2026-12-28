@@ -16,20 +16,29 @@
 
 ## 架构
 
-```text
-Vue 3 控制台
-      │ HTTP
-      ▼
-platform-app (Spring Boot 3 / JDK 17, :8080)
-  ├─ 身份、RBAC、租户/数据范围、Idempotency-Key
-  ├─ 指标查询：口径校验 → 缓存/成本闸门 → MySQL 物化视图
-  ├─ sql-query 只读接口（供 SentinelOps 调用）
-  ├─ 工单 / 合同 / 订单 / 满意度业务闭环
-  └─ 运行异常自动检测
-      │
-      ├─ MySQL 8.4：business_db + gateway_db
-      └─ Redis：登录态、查询快照、结果缓存、限流与并发许可
+```mermaid
+flowchart LR
+  U["浏览器 · Vue 3 控制台"] -->|"HTTP /api/v1"| A
+
+  subgraph APP["platform-app · Spring Boot 3 / JDK 17"]
+    direction TB
+    A["API 入口<br/>身份 · RBAC · 租户范围 · Idempotency-Key"]
+    A --> Q["受控指标查询<br/>口径 · 维度 · 过滤校验"]
+    A --> BIZ["业务服务<br/>企业 · 订单 · 合同 · 工单 · 满意度"]
+    A --> SQL["sql-query 只读接口<br/>AST 白名单 · 行级权限 · 审计"]
+    Q --> GATE["缓存与成本闸门<br/>快照 · 结果缓存 · EXPLAIN 限额"]
+    CRON["运行异常检测<br/>表指纹巡检"] --> BIZ
+  end
+
+  GATE --> MYSQL[("MySQL 8.4<br/>business_db · gateway_db")]
+  BIZ --> MYSQL
+  SQL --> MYSQL
+  Q -.-> REDIS[("Redis<br/>登录态 · 快照 · 缓存 · 限流")]
+  A -.-> REDIS
+  S2["SentinelOps"] -.->|"OPS_ADMIN + 用户 token"| SQL
 ```
+
+查询请求进入应用后先做身份与口径校验，再由缓存/成本闸门决定是否访问 MySQL；`sql-query` 只接受 `OPS_ADMIN` 的当前用户 token，供 SentinelOps 的 Text2SQL 调用。
 
 主要模块：
 
@@ -42,6 +51,16 @@ platform-app (Spring Boot 3 / JDK 17, :8080)
 | `docker/` | Compose 与 MySQL 初始化脚本 |
 | `tools/` | 业务闭环、权限、幂等、压测与 sql-query 契约脚本 |
 | `monitoring/` | Prometheus / Grafana 配置 |
+
+## 界面
+
+以下截图使用合成数据：
+
+![运营总览](docs/screenshots/overview.png)
+
+![指标分析](docs/screenshots/query.png)
+
+![客户经理工作台](docs/screenshots/manager-workspace.png)
 
 ## 快速开始
 
