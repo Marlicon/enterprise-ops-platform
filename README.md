@@ -56,19 +56,40 @@ flowchart LR
 
 以下截图使用合成数据：
 
-![运营总览：核心指标、销售订单走势与业务构成](docs/screenshots/overview.png)
+### 运营总览
+核心指标、订单走势和业务构成一屏总览。
 
-![指标分析：按指标、维度和时间范围查询](docs/screenshots/query.png)
+![运营总览](docs/screenshots/overview.png)
 
-![运行异常：自动检测与服务工单异常筛选](docs/screenshots/anomalies.png)
+### 指标分析
+选指标、维度和时间范围，查询结果带口径校验。
 
-![服务工单：业务台账与流转状态](docs/screenshots/tickets.png)
+![指标分析](docs/screenshots/query.png)
 
-![客户经理工作台：名下客户、订单与合同提醒](docs/screenshots/manager-workspace.png)
+### 运行异常
+定时检测业务数据变化，按指标和方向筛出异常。
 
-![指标管理：口径、版本与启停状态](docs/screenshots/metrics.png)
+![运行异常](docs/screenshots/anomalies.png)
 
-![审计中心：查询记录与调用详情](docs/screenshots/audits.png)
+### 服务工单
+工单台账、优先级和状态流转。
+
+![服务工单](docs/screenshots/tickets.png)
+
+### 客户经理工作台
+名下客户、近期订单和合同到期提醒。
+
+![客户经理工作台](docs/screenshots/manager-workspace.png)
+
+### 指标管理
+维护指标口径、版本和启停状态。
+
+![指标管理](docs/screenshots/metrics.png)
+
+### 审计中心
+查询请求、拦截原因与耗时留痕。
+
+![审计中心](docs/screenshots/audits.png)
 
 ## 快速开始
 
